@@ -1,0 +1,58 @@
+import speech_recognition as sr
+import pyttsx3
+import datetime
+import os
+import webbrowser
+
+# Voice engine and recognizer setup
+engine = pyttsx3.init()
+recognizer = sr.Recognizer()
+
+# Function to make assistant speak
+def speak(text):
+    print("Assistant:", text)
+    engine.say(text)
+    engine.runAndWait()
+
+# Function to take voice input
+def get_command():
+    with sr.Microphone() as source:
+        print("Listening...")
+        audio = recognizer.listen(source)
+        try:
+            text = recognizer.recognize_google(audio)
+            print("You said:", text)
+            return text.lower()
+        except:
+            speak("I didn't catch that.")
+            return ""
+
+# Function to handle commands
+def run_assistant(command):
+    if "notepad" in command:
+        speak("Opening Notepad.")
+        os.system("notepad")
+    elif "calculator" in command:
+        speak("Opening Calculator.")
+        os.system("calc")
+    elif "browser" in command:
+        speak("Opening browser.")
+        webbrowser.open("https://www.google.com")
+    elif "time" in command:
+        time_now = datetime.datetime.now().strftime("%I:%M %p")
+        speak("The time is " + time_now)
+    elif "date" in command:
+        date_today = datetime.datetime.now().strftime("%d %B %Y")
+        speak("Today is " + date_today)
+    elif "exit" in command or "stop" in command:
+        speak("Goodbye!")
+        exit()
+    else:
+        speak("Command not recognized.")
+
+# Starting the assistant
+speak("Hi, I am your voice assistant. How can I help?")
+while True:
+    command = get_command()
+    if command:
+        run_assistant(command)
